@@ -170,3 +170,32 @@ Account used: same session (jones13mark13 lineage, sidebar "Ryan · Free"), no l
 - Screenshots fresh on port 8511 (not pushed, kept local): design-review/atelier_home_desktop.png, atelier_home_mobile_390.png, atelier_input_desktop.png, atelier_results_desktop.png, atelier_results_copied.png. Verified computed bodyBg rgb(244,238,227), Fraunces headings, primary hibiscus rgb(139,30,63), no "Built by".
 - Push: to https://github.com/israeldoug/rolefit main (see git log for hash). Only app.py + .streamlit/config.toml + HANDOFF.md tracked changes; capture/probe scripts + design-review/ left untracked. No secrets in repo: .streamlit/ only config.toml, .gitignore covers .env/*secrets.toml/.streamlit/secrets.toml.
 - Owner step after push: share.streamlit.io app > Reboot (Secrets persist, no key re-paste).
+
+## Atelier alignment fix — Streamlit vs widget (2026-12-04, owner reported mismatch)
+Owner report: Streamlit live UI did not match widget, looked weird, and Try Sample Data jumped straight to Results.
+Why Streamlit differed from widget:
+- Streamlit still had old sample flow: _home Try sample computed match and _go("results") with spinner. Widget v3+ fills BOTH fields on Input, shows "Sample X/10 — Title", word counts, you hit Analyze yourself.
+- Streamlit sample_data.py had single original pair only. Widget v5 has 10 random pairs, Match My CV opens empty, Start over clears empty, Built-by removed.
+- UI: Streamlit results order was Skills first then Worth adding; widget is Worth adding first then Skills. Missing helper text, word counts, sample note, Input sample button. Tabs not segmented like widget. Max-width 720 vs widget 680 (.rf-wrap). How-cards layout differed.
+Fixes applied to app.py / sample_data.py:
+- sample_data.py: kept SAMPLE_CV_TEXT / SAMPLE_JOB_TEXT as pair 1, added SAMPLE_PAIRS 10 dicts ported from widget business-logic.ts (see scores below).
+- app.py: imports count_words, random, SAMPLE_PAIRS. CSS max-width 680, added .helper, .lede, .count/.count.warn, .privacy with lock flex, .note-ok green sample note, .how-body/.how-row row mobile / column desktop min-width 640, segmented tabs [role=tablist] grid 1fr 1fr bordered 1.5px, selected black.
+- _clear_inputs(clear_cv, clear_job) sets cv_paste/job_paste="", cv_text/job_text="", result/ai_result/ai_error/sample_title=None. _fill_sample() random idx never same as last, sets fields, clears result/ai, last_sample_index, sample_title f"Sample {idx+1}/10 — {title}".
+- _home: Match my CV now _clear_inputs(True,True) then _go("input"), Try sample data now _fill_sample() then _go("input") with NO compute_match, NO spinner, NO results jump. Added helper text, privacy lock SVG.
+- _input: privacy lock + helper, word counts (count_words, warn if <100), sample note green box clearing if user edits, Try sample data via on_click=_fill_sample (callback so keys set BEFORE widgets instantiate next run; if-button same-run set threw StreamlitWidgetAlreadyInstantiatedError). Analyze stays disabled until >=100w each.
+- _results: Worth adding first ("Nothing missing — every skill the post lists is in your CV." when empty) then Skills you already have. Try another job _clear_inputs(clear_cv=False, clear_job=True) screen=input. Start over _clear_inputs(True,True) screen=home.
+- Bug fixes during align: removed st.session_state["cv_file"]/["job_file"]=None (file_uploader read-only, StreamlitValueAssignmentNotAllowedError). Input sample fixed to on_click callback (above).
+- Kept: matcher TF-IDF+91 unchanged, offline 72% Strong 31/32 missing Hardware Support, 100w guard, Copy 168x44, PDF, amber short-text, AI Improve with AI key from Secrets/env only, no hardcoded key. Widget untouched, owner Secrets untouched.
+Scores verified (app.py matcher):
+1 Junior Web Developer 72 Strong 31/32 missing Hardware Support
+2 IT Support Assistant 97 Strong 19/19
+3 Data Analyst 100 Strong 19/19
+4 Document Control Officer 95 Strong 19/19
+5 Frontend Developer 100 Strong 22/22
+6 Customer Support 94 Strong 16/16
+7 Admin Assistant 98 Strong 20/20
+8 Network Trainee 85 Strong 16/16
+9 QA Tester 86 Strong 20/20
+10 General Office IT 97 Strong 16/16
+Tests: uv run --with scikit-learn --with PyMuPDF --with streamlit python -m unittest discover -s tests -> 13/13 pass, 1 fitz FutureWarning.
+Captures (port 8511, capture_atelier_fix.py): design-review/atelier_fix_home_desktop.png, atelier_fix_home_mobile_390.png, atelier_fix_input_empty_desktop.png, atelier_fix_input_filled_desktop.png, atelier_fix_input_filled_mobile_390.png, atelier_fix_input_sample2_desktop.png, atelier_fix_results_desktop.png, atelier_fix_results_mobile_390.png. Verified: Try sample from Home -> Input filled not Results, Sample note True, counts 109/113, Results Overall fit True, order worth_first True, Start over home True, Match My CV empty 0/0, Input Try sample 114/107 no error. Server stopped.

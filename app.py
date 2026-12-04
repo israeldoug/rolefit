@@ -8,11 +8,14 @@ from matcher import (
     MIN_WORDS,
     band_for_score,
     compute_match,
+    count_words,
     extract_text_from_pdf_bytes,
     validate_file_size,
     validate_word_count,
 )
-from sample_data import SAMPLE_CV_TEXT, SAMPLE_JOB_TEXT
+import random
+
+from sample_data import SAMPLE_CV_TEXT, SAMPLE_JOB_TEXT, SAMPLE_PAIRS
 from ai_analysis import analyze_with_gemini, ai_configured
 
 st.set_page_config(
@@ -51,7 +54,7 @@ footer { visibility: hidden; }
 [data-testid="stToolbar"] { visibility: hidden; }
 [data-testid="stDecoration"] { visibility: hidden; }
 hr { margin: 16px 0 !important; }
-.block-container { max-width: 720px !important; padding-top: 1.5rem !important; padding-bottom: 3rem !important; }
+.block-container { max-width: 680px !important; padding-top: 1.5rem !important; padding-bottom: 3rem !important; }
 h1 { font-size: 32px !important; line-height: 36px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; margin: 0 0 12px 0 !important; text-wrap: balance !important; }
 @media (max-width: 640px) { h1 { font-size: 28px !important; line-height: 34px !important; } }
 .screen-title { font-size: 28px !important; line-height: 34px !important; font-weight: 600 !important; margin: 0 0 12px 0 !important; font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; }
@@ -158,6 +161,21 @@ p, li, .stMarkdown { font-size: 16px !important; line-height: 24px !important; }
 .how-row .rolefit-card { flex: 1 1 0; margin: 0 !important; }
 .how-num { font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; font-weight: 700 !important; font-size: 28px !important; line-height: 32px !important; color: #8B1E3F !important; display: block !important; margin-bottom: 8px !important; }
 .how-title { font-size: 16px !important; font-weight: 600 !important; display: block !important; margin-bottom: 4px !important; }
+.lede { font-size: 16px !important; line-height: 24px !important; margin: 0 0 16px 0 !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+.helper { font-size: 16px !important; line-height: 24px !important; margin: 0 0 8px 0 !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+.count { margin: 8px 0 0 !important; font-size: 14px !important; line-height: 20px !important; color: #5A5246 !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+.count.warn { color: #7A4B05 !important; }
+.privacy { display: flex; align-items: center; gap: 6px; font-size: 14px !important; line-height: 20px !important; color: #5A5246 !important; margin: 0 0 8px 0 !important; }
+.note-ok { background: #E3F1E7; border: 1px solid #B9DCC4; color: #17523A; border-radius: 6px; padding: 12px 14px; font-size: 16px; line-height: 24px; margin: 12px 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+.how-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.how-row .rolefit-card { display: flex; gap: 12px; align-items: flex-start; }
+.how-num { flex: none; min-width: 32px; }
+@media (min-width: 640px) { .how-row .rolefit-card { flex-direction: column; gap: 8px; align-items: stretch; } }
+/* Segmented tabs to match widget seg control */
+[data-testid="stTabs"] [role="tablist"] { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0 !important; border: 1.5px solid #1B1713 !important; border-radius: 6px !important; overflow: hidden !important; margin: 0 0 12px 0 !important; background: transparent !important; }
+[data-testid="stTabs"] [role="tab"] { border: none !important; border-radius: 0 !important; margin: 0 !important; width: 100% !important; background: transparent !important; }
+[data-testid="stTabs"] [role="tab"]:first-child { border-right: 1.5px solid #1B1713 !important; }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { background: #1B1713 !important; }
 .amber-note { background: #FBEBCB; border: 1px solid #EBCB8B; color: #7A4B05; border-radius: 6px; padding: 12px 14px; font-size: 16px; line-height: 24px; margin: 12px 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
 </style>
 """
@@ -178,6 +196,48 @@ def _init_state():
         st.session_state.ai_result = None
     if "ai_error" not in st.session_state:
         st.session_state.ai_error = None
+    if "sample_title" not in st.session_state:
+        st.session_state.sample_title = None
+    if "last_sample_index" not in st.session_state:
+        st.session_state.last_sample_index = None
+
+
+def _clear_inputs(clear_cv=True, clear_job=True):
+    # Widget keys for the paste text areas. Setting these in a button
+    # callback (before the next rerun instantiates the widgets) is the
+    # Streamlit-sanctioned way to pre-fill / clear them.
+    if clear_cv:
+        st.session_state["cv_paste"] = ""
+        st.session_state.cv_text = ""
+    if clear_job:
+        st.session_state["job_paste"] = ""
+        st.session_state.job_text = ""
+    st.session_state.result = None
+    st.session_state.ai_result = None
+    st.session_state.ai_error = None
+    st.session_state.sample_title = None
+
+
+def _fill_sample():
+    # Port of widget fillSample(): pick a random pair (never the same as
+    # the previous tap), fill BOTH paste fields on Input, do NOT score.
+    # The user presses Analyze match themselves, exactly like the widget.
+    last = st.session_state.get("last_sample_index")
+    idx = random.randrange(len(SAMPLE_PAIRS))
+    if len(SAMPLE_PAIRS) > 1 and last is not None:
+        while idx == last:
+            idx = random.randrange(len(SAMPLE_PAIRS))
+    pair = SAMPLE_PAIRS[idx]
+    st.session_state["cv_paste"] = pair["cv"]
+    st.session_state["job_paste"] = pair["job"]
+    st.session_state.cv_text = pair["cv"]
+    st.session_state.job_text = pair["job"]
+    # file_uploader widget state is read-only in Streamlit; do not assign it.
+    st.session_state.result = None
+    st.session_state.ai_result = None
+    st.session_state.ai_error = None
+    st.session_state.last_sample_index = idx
+    st.session_state.sample_title = f"Sample {idx + 1}/10 \u2014 {pair['title']}" 
 
 
 def _go(screen: str):
@@ -224,36 +284,38 @@ def _read_upload_text(uploaded_file, label: str):
     return text, None
 
 
+_LOCK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
+
 def _home():
     st.markdown('<div class="tape-strip" aria-hidden="true"></div>', unsafe_allow_html=True)
     st.markdown('<div class="rolefit-hero">', unsafe_allow_html=True)
     st.markdown('<p class="wordmark">Role<b>Fit</b></p>', unsafe_allow_html=True)
     st.markdown('<h1 class="home-h1">See how your CV<br class="mobile-br"> fits the role.</h1>', unsafe_allow_html=True)
-    st.markdown("Free, private, no sign-up. Add your CV and the job post, and see exactly where you line up.")
+    st.markdown('<p class="lede">Free, private, no sign-up. Add your CV and the job post, and see exactly where you line up.</p>', unsafe_allow_html=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
     with col1:
         if st.button("Match my CV", key="home_match", type="primary", use_container_width=True):
+            # Widget handleMatchMyCv: open Input EMPTY. Only Try Sample populates.
+            _clear_inputs(clear_cv=True, clear_job=True)
             _go("input")
     with col2:
         if st.button("Try sample data", key="home_sample", use_container_width=True):
-            with st.spinner("Scoring sample match..."):
-                st.session_state.cv_text = SAMPLE_CV_TEXT
-                st.session_state.job_text = SAMPLE_JOB_TEXT
-                st.session_state.result = compute_match(SAMPLE_CV_TEXT, SAMPLE_JOB_TEXT)
-                st.session_state.ai_result = None
-                st.session_state.ai_error = None
-            _go("results")
+            # Widget fillSample: fill BOTH fields on Input, do NOT jump to
+            # Results and do NOT score yet. User presses Analyze themselves.
+            _fill_sample()
+            _go("input")
 
-    st.markdown('<p class="small-note">Files are processed in memory during your session and never stored.</p>', unsafe_allow_html=True)
+    st.markdown('<p class="helper">Try sample data fills a random sample CV and job so you can see them, then press Analyze match.</p>', unsafe_allow_html=True)
+    st.markdown(f'<p class="privacy">{_LOCK_SVG}<span>Files are processed in memory during your session and never stored.</span></p>', unsafe_allow_html=True)
     st.markdown('<div class="tape-divider" aria-hidden="true"></div>', unsafe_allow_html=True)
     st.markdown("### How it works")
     st.markdown(
         '<div class="how-row">'
-        '<div class="rolefit-card"><span class="how-num">1</span><b class="how-title">Add your CV</b><span class="small-note">Upload a PDF or paste your CV text.</span></div>'
-        '<div class="rolefit-card"><span class="how-num">2</span><b class="how-title">Add the job post</b><span class="small-note">Paste the job post or upload its PDF.</span></div>'
-        '<div class="rolefit-card"><span class="how-num">3</span><b class="how-title">See where you stand</b><span class="small-note">Your score, what you already have, and what to add.</span></div>'
+        '<div class="rolefit-card"><span class="how-num">1</span><div class="how-body"><b class="how-title">Add your CV</b><span class="small-note">Upload a PDF or paste your CV text.</span></div></div>'
+        '<div class="rolefit-card"><span class="how-num">2</span><div class="how-body"><b class="how-title">Add the job post</b><span class="small-note">Paste the job post or upload its PDF.</span></div></div>'
+        '<div class="rolefit-card"><span class="how-num">3</span><div class="how-body"><b class="how-title">See where you stand</b><span class="small-note">Your score, what you already have, and what to add.</span></div></div>'
         '</div>',
         unsafe_allow_html=True,
     )
@@ -263,8 +325,8 @@ def _input():
     st.markdown('<div class="tape-strip" aria-hidden="true"></div>', unsafe_allow_html=True)
     st.markdown('<p class="wordmark">Role<b>Fit</b></p>', unsafe_allow_html=True)
     st.markdown('<h1 class="screen-title">Add your CV and the job post</h1>', unsafe_allow_html=True)
-    st.markdown('<p class="small-note">Files are processed in memory during your session and never stored.</p>', unsafe_allow_html=True)
-    st.markdown('<p class="small-note">Paste text or upload a PDF. Pasting is easiest on a phone.</p>', unsafe_allow_html=True)
+    st.markdown(f'<p class="privacy">{_LOCK_SVG}<span>Files are processed in memory during your session and never stored.</span></p>', unsafe_allow_html=True)
+    st.markdown('<p class="helper">Paste text or upload a PDF. Pasting is easiest on a phone.</p>', unsafe_allow_html=True)
 
     cv_text = ""
     job_text = ""
@@ -276,6 +338,12 @@ def _input():
             cv_paste = st.text_area("Paste your CV", height=200, key="cv_paste", placeholder="Paste your CV text here...", label_visibility="collapsed")
             if cv_paste and cv_paste.strip():
                 cv_text = cv_paste
+            _cv_words = count_words(cv_paste or "")
+            if _cv_words > 0:
+                if _cv_words < MIN_WORDS:
+                    st.markdown(f'<p class="count warn">{_cv_words} words \u2014 add at least {MIN_WORDS - _cv_words} more.</p>', unsafe_allow_html=True)
+                else:
+                    st.markdown(f'<p class="count">{_cv_words} words</p>', unsafe_allow_html=True)
         with cv_tabs[1]:
             st.markdown('<p class="small-note">PDF up to 5MB.</p>', unsafe_allow_html=True)
             cv_file = st.file_uploader("CV PDF", type=["pdf"], key="cv_file", label_visibility="collapsed")
@@ -297,6 +365,12 @@ def _input():
             job_paste = st.text_area("Paste the job post", height=200, key="job_paste", placeholder="Paste the job description here...", label_visibility="collapsed")
             if job_paste and job_paste.strip():
                 job_text = job_paste
+            _job_words = count_words(job_paste or "")
+            if _job_words > 0:
+                if _job_words < MIN_WORDS:
+                    st.markdown(f'<p class="count warn">{_job_words} words \u2014 add at least {MIN_WORDS - _job_words} more.</p>', unsafe_allow_html=True)
+                else:
+                    st.markdown(f'<p class="count">{_job_words} words</p>', unsafe_allow_html=True)
         with job_tabs[1]:
             st.markdown('<p class="small-note">PDF up to 5MB.</p>', unsafe_allow_html=True)
             job_file = st.file_uploader("Job PDF", type=["pdf"], key="job_file", label_visibility="collapsed")
@@ -310,6 +384,16 @@ def _input():
                 else:
                     job_text = t
                     st.success(f"Job post read: about {len(t.split())} words.")
+
+    # Widget sample note: green "Sample X/10 added - review, then Analyze".
+    # Clear the title if the user edited a filled sample by hand.
+    if st.session_state.get("sample_title"):
+        _saved_cv = st.session_state.get("cv_text", "")
+        _saved_job = st.session_state.get("job_text", "")
+        if (_saved_cv and cv_text and cv_text != _saved_cv) or (_saved_job and job_text and job_text != _saved_job):
+            st.session_state.sample_title = None
+    if st.session_state.get("sample_title"):
+        st.markdown(f'<div class="note-ok">{st.session_state.sample_title} added \u2014 review it, then press Analyze match.</div>', unsafe_allow_html=True)
 
     analyze_disabled = not (cv_text and job_text)
     if analyze_disabled:
@@ -352,6 +436,12 @@ def _input():
                 return
         _go("results")
 
+    # on_click callback (not if-button) so _fill_sample can set cv_paste /
+    # job_paste BEFORE the text areas are instantiated on the next run.
+    # Setting them in an if-button block in the same run throws
+    # StreamlitWidgetAlreadyInstantiatedError.
+    st.button("Try sample data", key="input_sample", use_container_width=True, on_click=_fill_sample)
+
     st.markdown('<div class="back-link">', unsafe_allow_html=True)
     if st.button("← Back", key="input_back", use_container_width=False):
         _go("home")
@@ -387,6 +477,13 @@ def _results():
     )
     matched_list = result["matched_skills"]
     preview_count = min(8, len(matched_list))
+    # Widget Results order: Worth adding FIRST, then Skills you already have.
+    # (Streamlit previously had this reversed, which read differently from the widget.)
+    st.markdown("### Worth adding to your CV\n" + (_chips_html(result["missing_skills"][:15], "chip-missing") if result["missing_skills"] else '<span class="small-note">Nothing missing \u2014 every skill the post lists is in your CV.</span>'), unsafe_allow_html=True)
+    if len(result["missing_skills"]) > 15:
+        st.markdown(f'<p class="small-note">+ {len(result["missing_skills"]) - 15} more missing skills in the full list below.</p>', unsafe_allow_html=True)
+        st.markdown(_chips_html(result["missing_skills"][15:], "chip-missing"), unsafe_allow_html=True)
+
     st.markdown("### Skills you already have for this role\n" + _chips_html(matched_list[:preview_count], "chip-matched"), unsafe_allow_html=True)
     if len(matched_list) > preview_count:
         if "show_all_matched" not in st.session_state:
@@ -399,11 +496,6 @@ def _results():
         st.markdown("</div>", unsafe_allow_html=True)
         if st.session_state.show_all_matched:
             st.markdown(_chips_html(matched_list[preview_count:], "chip-matched"), unsafe_allow_html=True)
-
-    st.markdown("### Worth adding to your CV\n" + _chips_html(result["missing_skills"][:15], "chip-missing"), unsafe_allow_html=True)
-    if len(result["missing_skills"]) > 15:
-        st.markdown(f'<p class="small-note">+ {len(result["missing_skills"]) - 15} more missing skills in the full list below.</p>', unsafe_allow_html=True)
-        st.markdown(_chips_html(result["missing_skills"][15:], "chip-missing"), unsafe_allow_html=True)
 
     _summary = result["summary"]
     _summary_esc = _summary.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -506,19 +598,14 @@ def _results():
         st.markdown('<p class="small-note">Offline scoring uses word matching plus a built-in skills list. Optional AI (Gemini) is off by default and only runs if the owner adds a key in Secrets.</p>', unsafe_allow_html=True)
 
     if st.button("Try another job", key="res_try_job", type="primary", use_container_width=True):
-        st.session_state.job_text = ""
-        st.session_state.result = None
-        st.session_state.ai_result = None
-        st.session_state.ai_error = None
+        # Widget tryAnotherJob: clear job only, keep CV, go to Input.
+        _clear_inputs(clear_cv=False, clear_job=True)
         st.session_state.screen = "input"
         st.rerun()
     st.markdown('<div class="back-link">', unsafe_allow_html=True)
     if st.button("Start over", key="res_start"):
-        st.session_state.cv_text = ""
-        st.session_state.job_text = ""
-        st.session_state.result = None
-        st.session_state.ai_result = None
-        st.session_state.ai_error = None
+        # Widget startOver: clear BOTH fields, go Home empty.
+        _clear_inputs(clear_cv=True, clear_job=True)
         st.session_state.screen = "home"
         st.rerun()
     st.markdown("</div>", unsafe_allow_html=True)
