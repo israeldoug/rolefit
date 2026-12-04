@@ -1,4 +1,4 @@
-"""RoleFit - See how your CV fits the role. Quiet Ink design."""
+"""RoleFit - See how your CV fits the role. Atelier design (ported from the Wabi widget) + optional AI layer."""
 
 import streamlit as st
 import streamlit.components.v1 as components
@@ -22,17 +22,17 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-QUIET_INK_CSS = """
+ATELIER_CSS = """
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
-/* Fixed: scoped font (do NOT use * !important breaking Material Symbols) */
-p, li, h1, h2, h3, label, button, input, textarea, .stMarkdown {
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap");
+/* Atelier (from Wabi widget v7): warm paper, hibiscus, Fraunces display, Inter UI. Scoped font rules keep Material Symbols intact. */
+p, li, label, button, input, textarea, .stMarkdown {
     font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
-.block-container h1, .block-container h2, .block-container h3,
-[data-testid="stHeading"] h1, [data-testid="stHeading"] h2, [data-testid="stHeading"] h3,
-[data-testid="stMarkdown"] h1, [data-testid="stMarkdown"] h2, [data-testid="stMarkdown"] h3 {
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+.block-container h1, .block-container h2, .block-container h3, .block-container h4,
+[data-testid="stHeading"] h1, [data-testid="stHeading"] h2, [data-testid="stHeading"] h3, [data-testid="stHeading"] h4,
+[data-testid="stMarkdown"] h1, [data-testid="stMarkdown"] h2, [data-testid="stMarkdown"] h3, [data-testid="stMarkdown"] h4 {
+    font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important;
 }
 [data-testid="stHeading"] a, h1 a, h2 a, h3 a { display: none !important; }
 html, body, [data-testid="stAppViewContainer"] {
@@ -41,8 +41,8 @@ html, body, [data-testid="stAppViewContainer"] {
 [data-testid="stIconMaterial"] {
     font-family: "Material Symbols Rounded", "Material Symbols", "Material Icons", sans-serif !important;
 }
-body { background: #FAFBFC; color: #14171F; }
-[data-testid="stAppViewContainer"] { background: #FAFBFC; }
+body { background: #F4EEE3; color: #1B1713; }
+[data-testid="stAppViewContainer"] { background: #F4EEE3; }
 [data-testid="stHeader"] { background: transparent; }
 [data-testid="stSidebar"] { display: none !important; }
 [data-testid="stSidebarCollapsedControl"] { display: none !important; }
@@ -50,90 +50,119 @@ body { background: #FAFBFC; color: #14171F; }
 footer { visibility: hidden; }
 [data-testid="stToolbar"] { visibility: hidden; }
 [data-testid="stDecoration"] { visibility: hidden; }
-hr { margin: 16px 0 !important; } .block-container { max-width: 720px !important; padding-top: 1.5rem !important; padding-bottom: 3rem !important; }
-h1 { font-size: 32px !important; line-height: 1.2 !important; font-weight: 700 !important; margin: 0 0 12px 0 !important; }
-@media (max-width: 640px) { h1 { font-size: 28px !important; } }
-.screen-title { font-size: 28px !important; line-height: 1.25 !important; font-weight: 700 !important; margin: 0 0 12px 0 !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
-h2 { font-size: 20px !important; line-height: 1.3 !important; font-weight: 600 !important; margin: 12px 0 12px 0 !important; }
-h3 { font-size: 18px !important; line-height: 1.35 !important; font-weight: 600 !important; margin: 12px 0 12px 0 !important; }
-p, li, .stMarkdown { font-size: 16px !important; line-height: 1.55 !important; }
-.wordmark { font-size: 14px !important; font-weight: 700 !important; letter-spacing: 0.08em !important; text-transform: uppercase !important; color: #3B4CCA !important; margin: 0 0 10px 0 !important; line-height: 1.2 !important; }
-.small-note { font-size: 14px !important; color: #5B6475; line-height: 1.5 !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+hr { margin: 16px 0 !important; }
+.block-container { max-width: 720px !important; padding-top: 1.5rem !important; padding-bottom: 3rem !important; }
+h1 { font-size: 32px !important; line-height: 36px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; margin: 0 0 12px 0 !important; text-wrap: balance !important; }
+@media (max-width: 640px) { h1 { font-size: 28px !important; line-height: 34px !important; } }
+.screen-title { font-size: 28px !important; line-height: 34px !important; font-weight: 600 !important; margin: 0 0 12px 0 !important; font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; }
+h2 { font-size: 20px !important; line-height: 26px !important; font-weight: 600 !important; margin: 32px 0 12px 0 !important; }
+h3 { font-size: 20px !important; line-height: 26px !important; font-weight: 600 !important; margin: 32px 0 12px 0 !important; font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; }
+h4 { font-size: 16px !important; line-height: 24px !important; font-weight: 600 !important; margin: 20px 0 8px 0 !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+p, li, .stMarkdown { font-size: 16px !important; line-height: 24px !important; }
+.wordmark { font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; font-size: 22px !important; font-weight: 700 !important; letter-spacing: normal !important; text-transform: none !important; color: #1B1713 !important; margin: 16px 0 24px 0 !important; line-height: 26px !important; }
+.wordmark b { color: #8B1E3F !important; font-weight: 700 !important; }
+.small-note { font-size: 14px !important; color: #5A5246; line-height: 20px !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+.tape-strip { height: 12px; background: #EADFC6; border-radius: 0; position: relative; margin: 0 0 16px 0; }
+.tape-strip::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(90deg, rgba(27,23,19,.75) 0 1.5px, transparent 1.5px 10%), repeating-linear-gradient(90deg, rgba(27,23,19,.4) 0 1px, transparent 1px 5%); background-size: 100% 12px, 100% 7px; background-repeat: no-repeat; background-position: left bottom; }
+.tape-divider { height: 24px; background: #EADFC6; border-radius: 3px; position: relative; margin: 32px 0; }
+.tape-divider::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(90deg, rgba(27,23,19,.75) 0 1.5px, transparent 1.5px 10%), repeating-linear-gradient(90deg, rgba(27,23,19,.4) 0 1px, transparent 1px 5%); background-size: 100% 12px, 100% 7px; background-repeat: no-repeat; background-position: left bottom; }
 .rolefit-card, .rolefit-card *, .chip { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
 .rolefit-card {
-    background: #FFFFFF;
-    border: 1px solid #E3E6EC;
-    border-radius: 12px;
-    padding: 24px;
+    background: #FFFDF8;
+    border: 1px solid #D8CDB8;
+    border-radius: 8px;
+    padding: 20px;
     margin: 16px 0 !important;
+    position: relative;
 }
+.rolefit-card::before { content: ""; position: absolute; inset: 5px; border: 1px dashed #D8CDB8; border-radius: 4px; pointer-events: none; }
 .rolefit-hero { text-align: left; margin-bottom: 8px; }
 .chip {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 6px;
     font-size: 14px !important;
     font-weight: 500;
-    margin: 4px 4px 4px 0;
-    border: 1px solid #E3E6EC;
+    margin: 0 8px 8px 0;
+    border: 1px solid #D8CDB8;
 }
-.chip-matched { background: #E6F4EC; color: #176B47; border-color: #CDE8D8; }
-.chip-missing { background: #FDF3E1; color: #8A5A0B; border-color: #F5E2B8; }
-.score-numeral { font-size: 56px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
-.band-strong { color: #1F8A5B; }
-.band-good { color: #B7791F; }
-.band-early { color: #B7791F; }
-.score-bar-track { background: #F1F3F7; border-radius: 999px; height: 8px; width: 100%; margin: 12px 0; overflow: hidden; }
-.score-bar-fill-strong { background: #1F8A5B; height: 100%; }
-.score-bar-fill-good { background: #B7791F; height: 100%; }
-.score-bar-fill-early { background: #B7791F; height: 100%; }
-.stButton > button { border-radius: 10px; font-weight: 600; min-height: 44px !important; font-size: 16px !important; }
-.stButton > button[data-baseweb="button"][kind="primary"] { background: #3B4CCA; border-color: #3B4CCA; }
-.stButton > button[data-baseweb="button"][kind="primary"]:hover { background: #2F3DA8; border-color: #2F3DA8; }
-.stButton > button[data-baseweb="button"][kind="primary"]:disabled { background: #C9CEEE; border-color: #C9CEEE; color: #FFFFFF; cursor: not-allowed; opacity: 1; }
+.chip-matched { background: #E3F1E7; color: #17523A; border-color: #B9DCC4; }
+.chip-missing { background: #FBEBCB; color: #7A4B05; border-color: #EBCB8B; }
+.score-numeral { font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; font-size: 64px; font-weight: 700; line-height: 1; font-variant-numeric: lining-nums; }
+@media (min-width: 640px) { .score-numeral { font-size: 72px; } }
+.band-strong { color: #1F6B45; }
+.band-good { color: #A8700C; }
+.band-early { color: #A8700C; }
+.score-bar-track { background: #EADFC6; border-radius: 3px; height: 24px; width: 100%; margin: 12px 0; position: relative; overflow: hidden; }
+.score-bar-track::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: repeating-linear-gradient(90deg, rgba(27,23,19,.75) 0 1.5px, transparent 1.5px 10%), repeating-linear-gradient(90deg, rgba(27,23,19,.4) 0 1px, transparent 1px 5%); background-size: 100% 12px, 100% 7px; background-repeat: no-repeat; background-position: left bottom; }
+.score-bar-fill-strong { background: #1F6B45; height: 100%; position: relative; }
+.score-bar-fill-good { background: #A8700C; height: 100%; position: relative; }
+.score-bar-fill-early { background: #A8700C; height: 100%; position: relative; }
+.score-bar-fill-strong::after, .score-bar-fill-good::after, .score-bar-fill-early::after { content: ""; position: absolute; right: -1px; top: -6px; bottom: -6px; width: 2px; background: #1B1713; }
+.tape-scale { display: flex; justify-content: space-between; margin-top: 6px; font: 500 14px/20px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #5A5246; }
+.stButton > button { border-radius: 6px; font-weight: 600; min-height: 48px !important; font-size: 16px !important; }
+.stButton > button[data-baseweb="button"] { background: transparent; color: #1B1713; border: 1.5px solid #1B1713 !important; box-shadow: 0 2px 0 #1B1713; }
+.stButton > button[data-baseweb="button"]:hover { background: rgba(27,23,19,.04); }
+.stButton > button[data-baseweb="button"]:active { transform: translateY(2px); box-shadow: none !important; }
+.stButton > button[data-baseweb="button"][kind="primary"] { background: #8B1E3F; border-color: #8B1E3F !important; color: #FFFDF8; box-shadow: 0 2px 0 #5E132C; }
+.stButton > button[data-baseweb="button"][kind="primary"]:hover { background: #741836; border-color: #741836 !important; }
+.stButton > button[data-baseweb="button"][kind="primary"]:active { transform: translateY(2px); box-shadow: none !important; }
+.stButton > button[data-baseweb="button"][kind="primary"]:disabled { background: #E4DCCB !important; border-color: transparent !important; color: #6F6556 !important; box-shadow: none !important; cursor: not-allowed; opacity: 1; }
+.stButton > button:focus-visible, .stTabs [data-testid="stTab"]:focus-visible, .stTextArea textarea:focus-visible, summary:focus-visible { outline: 3px solid #1B1713; outline-offset: 2px; }
 [class*="st-key-show_all_toggle"] { margin-top: -8px !important; }
 .back-link > button, [class*="st-key-input_back"] button, [class*="st-key-show_all_toggle"] button, [class*="st-key-res_start"] button {
-    background: transparent !important; border: none !important; color: #3B4CCA !important;
-    text-decoration: underline; font-weight: 500 !important; min-height: 44px !important; padding: 14px 8px !important; box-shadow: none !important; line-height: 1.4 !important;
+    background: transparent !important; border: none !important; color: #8B1E3F !important; box-shadow: none !important;
+    text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; font-weight: 500 !important; min-height: 44px !important; padding: 14px 8px !important; line-height: 24px !important;
 }
-.back-link > button:hover, [class*="st-key-input_back"] button:hover { background: transparent !important; color: #2F3DA8 !important; }
+.back-link > button:hover, [class*="st-key-input_back"] button:hover { background: transparent !important; color: #5E132C !important; }
 [class*="st-key-res_start"] { display: flex; }
 [data-testid="stExpander"] summary { min-height: 44px !important; display: flex; align-items: center; }
-[data-testid="stExpander"], [data-testid="stExpander"] details, [data-testid="stExpander"] summary { background-color: #FFFFFF !important; }
+[data-testid="stExpander"], [data-testid="stExpander"] details, [data-testid="stExpander"] summary { background-color: #FFFDF8 !important; }
+[data-testid="stExpander"] { border: 1px solid #D8CDB8 !important; border-radius: 8px !important; }
 [data-testid="stExpander"] summary p { font-size: 16px !important; font-weight: 600 !important; }
-.stTabs [data-baseweb="tab"] { font-weight: 500; min-height: 44px !important; height: 44px !important; font-size: 16px !important; } [data-testid="stTextArea"] > div { border: none !important; box-shadow: none !important; background: transparent !important; }
+.stTabs { background: transparent; }
+.stTabs [data-testid="stTab"] { min-height: 44px !important; height: 44px !important; font-weight: 600; font-size: 16px !important; color: #1B1713; background: #FFFDF8; border: 1.5px solid #1B1713; border-radius: 6px; padding: 0 18px; margin: 0 8px 8px 0; }
+.stTabs [data-testid="stTab"]:hover { background: rgba(27,23,19,.05); }
+.stTabs [data-testid="stTab"][aria-selected="true"] { background: #1B1713 !important; color: #FFFDF8 !important; }
+.stTabs [data-testid="stTab"][aria-selected="true"]:hover { background: #1B1713 !important; }
+.stTabs [data-testid="stTab"][aria-selected="true"] * { color: #FFFDF8 !important; }
+[data-testid="stTextArea"] > div { border: none !important; box-shadow: none !important; background: transparent !important; }
 .stTextArea textarea {
-    background-color: #FFFFFF !important; border: 1px solid #E3E6EC !important;
-    border-radius: 10px !important; color: #14171F !important; font-size: 16px !important;
+    background-color: #FFFDF8 !important; border: 1px solid #8F8472 !important;
+    border-radius: 6px !important; color: #1B1713 !important; font-size: 16px !important;
 }
-.stTextArea textarea:focus { border-color: #3B4CCA !important; box-shadow: 0 0 0 1px #3B4CCA !important; }
-.stFileUploader { border-radius: 10px; }
+.stTextArea textarea::placeholder { color: #6F6556 !important; }
+.stTextArea textarea:focus { border-color: #1B1713 !important; box-shadow: 0 0 0 1px #1B1713 !important; }
+.stFileUploader { border-radius: 6px; }
 [data-testid="stFileUploader"] {
-    background-color: #FFFFFF !important; border: 1px solid #E3E6EC !important; border-radius: 10px !important; padding: 12px !important;
+    background-color: #FFFDF8 !important; border: 1.5px dashed #8F8472 !important; border-radius: 6px !important; padding: 24px 16px !important;
 }
 [data-testid="stFileUploader"] label { font-size: 16px !important; font-weight: 600 !important; }
 [data-testid="stText"] { font-size: 16px !important; }
-.summary-text { font-size: 16px !important; line-height: 1.6 !important; word-wrap: break-word !important; white-space: pre-wrap !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; margin: 0 0 12px 0 !important; }
-.copy-btn { white-space: nowrap !important; background: #FFFFFF !important; border: 1px solid #3B4CCA !important; color: #3B4CCA !important; border-radius: 10px !important; min-height: 44px !important; height: 44px !important; min-width: 168px !important; width: 168px !important; text-align: center !important; padding: 10px 18px !important; font-weight: 600 !important; font-size: 16px !important; cursor: pointer !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+.summary-text { font-size: 16px !important; line-height: 26px !important; word-wrap: break-word !important; white-space: pre-wrap !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; margin: 0 0 12px 0 !important; }
+.copy-btn { white-space: nowrap !important; background: transparent !important; border: 1.5px solid #1B1713 !important; color: #1B1713 !important; border-radius: 6px !important; box-shadow: 0 2px 0 #1B1713 !important; min-height: 44px !important; height: 44px !important; min-width: 168px !important; width: 168px !important; text-align: center !important; padding: 10px 18px !important; font-weight: 600 !important; font-size: 16px !important; cursor: pointer !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
 [data-testid="stAlert"], [data-testid="stAlert"] * { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; font-size: 16px !important; line-height: 1.5 !important; }
-[data-testid="stFileUploaderDropzone"] { background: #FFFFFF !important; border: 1px solid #E3E6EC !important; border-radius: 10px !important; }
+[data-testid="stFileUploaderDropzone"] { background: #FFFDF8 !important; border: 1.5px dashed #8F8472 !important; border-radius: 6px !important; }
 [data-testid="stFileUploader"] button, [data-testid="stFileUploaderDropzone"] button { min-height: 44px !important; height: 44px !important; }
 .screen-title { overflow-wrap: break-word !important; }
 [class*="st-key-res_start"] { justify-content: flex-start !important; }
 @media (max-width: 640px) { [data-testid="stElementContainer"] iframe { height: 56px !important; } }
 @media (min-width: 641px) { [data-testid="stElementContainer"] iframe { height: 56px !important; } }
-
-.home-h1 { font-size: 32px !important; line-height: 1.2 !important; font-weight: 700 !important; margin: 0 0 12px 0 !important; }
+.home-h1 { font-size: 32px !important; line-height: 36px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; margin: 0 0 12px 0 !important; font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; }
+@media (min-width: 640px) { .home-h1 { font-size: 40px !important; line-height: 44px !important; } }
 .mobile-br { display: none; }
-@media (max-width: 640px) { .home-h1 { font-size: 28px !important; } .mobile-br { display: inline; } .how-row { flex-direction: column !important; } .how-row .rolefit-card { width: 100% !important; } }
-.how-row { display: flex; gap: 16px; align-items: stretch; }
+@media (max-width: 640px) { .home-h1 { font-size: 28px !important; line-height: 34px !important; } .mobile-br { display: inline; } .how-row { flex-direction: column !important; } .how-row .rolefit-card { width: 100% !important; } }
+.how-row { display: flex; gap: 12px; align-items: stretch; }
 .how-row .rolefit-card { flex: 1 1 0; margin: 0 !important; }
-.amber-note { background: #FDF3E1; border: 1px solid #F5E2B8; color: #8A5A0B; border-radius: 10px; padding: 14px 16px; font-size: 16px; line-height: 1.5; margin: 12px 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
-.built-by { margin-top: 32px !important; }
+.how-num { font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; font-weight: 700 !important; font-size: 28px !important; line-height: 32px !important; color: #8B1E3F !important; display: block !important; margin-bottom: 8px !important; }
+.how-title { font-size: 16px !important; font-weight: 600 !important; display: block !important; margin-bottom: 4px !important; }
+.amber-note { background: #FBEBCB; border: 1px solid #EBCB8B; color: #7A4B05; border-radius: 6px; padding: 12px 14px; font-size: 16px; line-height: 24px; margin: 12px 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
 </style>
 """
 
-st.markdown(QUIET_INK_CSS, unsafe_allow_html=True)
+st.markdown(ATELIER_CSS, unsafe_allow_html=True)
 
 
 def _init_state():
@@ -159,7 +188,8 @@ def _go(screen: str):
 def _chips_html(skills, css_class):
     if not skills:
         return '<span class="small-note">None found yet.</span>'
-    return "".join(f'<span class="chip {css_class}">{s}</span>' for s in skills)
+    _prefix = '\u2713 ' if css_class == 'chip-matched' else '+ '
+    return "".join(f'<span class="chip {css_class}">{_prefix}{s}</span>' for s in skills)
 
 
 def _band_class(band: str) -> str:
@@ -195,10 +225,11 @@ def _read_upload_text(uploaded_file, label: str):
 
 
 def _home():
+    st.markdown('<div class="tape-strip" aria-hidden="true"></div>', unsafe_allow_html=True)
     st.markdown('<div class="rolefit-hero">', unsafe_allow_html=True)
-    st.markdown('<p class="wordmark">RoleFit</p>', unsafe_allow_html=True)
+    st.markdown('<p class="wordmark">Role<b>Fit</b></p>', unsafe_allow_html=True)
     st.markdown('<h1 class="home-h1">See how your CV<br class="mobile-br"> fits the role.</h1>', unsafe_allow_html=True)
-    st.markdown("Free, private, no sign-up. Upload or paste your CV and a job post — see your overall fit and the skills to add.")
+    st.markdown("Free, private, no sign-up. Add your CV and the job post, and see exactly where you line up.")
     st.markdown("</div>", unsafe_allow_html=True)
 
     col1, col2 = st.columns(2)
@@ -216,21 +247,21 @@ def _home():
             _go("results")
 
     st.markdown('<p class="small-note">Files are processed in memory during your session and never stored.</p>', unsafe_allow_html=True)
-    st.markdown("---")
+    st.markdown('<div class="tape-divider" aria-hidden="true"></div>', unsafe_allow_html=True)
     st.markdown("### How it works")
     st.markdown(
         '<div class="how-row">'
-        '<div class="rolefit-card"><b>1. Add CV</b><br><span class="small-note">Upload a PDF or paste your CV text.</span></div>'
-        '<div class="rolefit-card"><b>2. Add job</b><br><span class="small-note">Paste the job post or upload its PDF.</span></div>'
-        '<div class="rolefit-card"><b>3. Get score</b><br><span class="small-note">See what matches and what\'s missing.</span></div>'
+        '<div class="rolefit-card"><span class="how-num">1</span><b class="how-title">Add your CV</b><span class="small-note">Upload a PDF or paste your CV text.</span></div>'
+        '<div class="rolefit-card"><span class="how-num">2</span><b class="how-title">Add the job post</b><span class="small-note">Paste the job post or upload its PDF.</span></div>'
+        '<div class="rolefit-card"><span class="how-num">3</span><b class="how-title">See where you stand</b><span class="small-note">Your score, what you already have, and what to add.</span></div>'
         '</div>',
         unsafe_allow_html=True,
     )
-    st.markdown('<p class="small-note built-by">Built by Israel Emoefe</p>', unsafe_allow_html=True)
 
 
 def _input():
-    st.markdown('<p class="wordmark">RoleFit</p>', unsafe_allow_html=True)
+    st.markdown('<div class="tape-strip" aria-hidden="true"></div>', unsafe_allow_html=True)
+    st.markdown('<p class="wordmark">Role<b>Fit</b></p>', unsafe_allow_html=True)
     st.markdown('<h1 class="screen-title">Add your CV and the job post</h1>', unsafe_allow_html=True)
     st.markdown('<p class="small-note">Files are processed in memory during your session and never stored.</p>', unsafe_allow_html=True)
     st.markdown('<p class="small-note">Paste text or upload a PDF. Pasting is easiest on a phone.</p>', unsafe_allow_html=True)
@@ -339,7 +370,8 @@ def _results():
     band = str(result["band"])
     band_cls, bar_cls = _band_class(band)
 
-    st.markdown('<p class="wordmark">RoleFit</p>', unsafe_allow_html=True)
+    st.markdown('<div class="tape-strip" aria-hidden="true"></div>', unsafe_allow_html=True)
+    st.markdown('<p class="wordmark">Role<b>Fit</b></p>', unsafe_allow_html=True)
     st.markdown('<h1 class="screen-title">Your match</h1>', unsafe_allow_html=True)
     st.markdown(
         f'<div class="rolefit-card">'
@@ -348,6 +380,7 @@ def _results():
         f'<div class="{band_cls}" style="font-weight:600; font-size:20px; margin: 8px 0;">{band}</div>'
         f'<div style="margin: 8px 0 4px 0;">{result["verdict"]}</div>'
         f'<div class="score-bar-track" role="progressbar" aria-valuenow="{score}" aria-valuemin="0" aria-valuemax="100" aria-label="Overall fit"><div class="{bar_cls}" style="width: {score}%;"></div></div>'
+        f'<div class="tape-scale"><span>0</span><span>50</span><span>100</span></div>'
         f'<div class="small-note">Skills covered {result["matched_count"]} of {result["job_skill_count"]} — overall fit blends skills covered and how closely your wording matches the post.</div>'
         f"</div>",
         unsafe_allow_html=True,
@@ -383,7 +416,7 @@ def _results():
     )
     _btn_styles = (
         "body{margin:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}"
-        ".copy-btn{white-space:nowrap;text-align:center;background:#FFFFFF;border:1px solid #3B4CCA;color:#3B4CCA;border-radius:10px;"
+        ".copy-btn{white-space:nowrap;text-align:center;background:transparent;border:1.5px solid #1B1713;color:#1B1713;border-radius:6px;box-shadow:0 2px 0 #1B1713;"
         "min-height:44px;height:44px;min-width:168px;width:168px;padding:10px 18px;font-weight:600;"
         "font-size:16px;cursor:pointer;box-sizing:border-box;"
         "font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}"
@@ -437,6 +470,7 @@ def _results():
                 f'<div class="{_ai_band_cls}" style="font-weight:600; font-size:20px; margin: 8px 0;">{_ai_band}</div>'
                 f'<div style="margin: 8px 0 4px 0;">{_ai.get("summary", "")}</div>'
                 f'<div class="score-bar-track" role="progressbar" aria-valuenow="{_ai_score}" aria-valuemin="0" aria-valuemax="100" aria-label="AI fit"><div class="{_ai_bar_cls}" style="width: {_ai_score}%;"></div></div>'
+                f'<div class="tape-scale"><span>0</span><span>50</span><span>100</span></div>'
                 f"</div>",
                 unsafe_allow_html=True,
             )
@@ -489,7 +523,6 @@ def _results():
         st.rerun()
     st.markdown("</div>", unsafe_allow_html=True)
 
-    st.markdown('<p class="small-note built-by">Built by Israel Emoefe</p>', unsafe_allow_html=True)
 
 
 def main():
