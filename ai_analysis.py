@@ -12,7 +12,7 @@ import os
 import urllib.error
 import urllib.request
 
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.5-flash-lite"
 MAX_CHARS = 8000
 _TIMEOUT = 30
 
