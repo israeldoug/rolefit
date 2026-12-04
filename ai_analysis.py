@@ -12,7 +12,7 @@ import os
 import urllib.error
 import urllib.request
 
-MODEL = "gemini-2.0-flash"
+MODEL = "gemini-2.5-flash"
 MAX_CHARS = 8000
 _TIMEOUT = 30
 
@@ -84,14 +84,26 @@ def analyze_with_gemini(cv_text: str, job_text: str, api_key: str | None = None)
         with urllib.request.urlopen(req, timeout=_TIMEOUT) as resp:
             body = resp.read().decode("utf-8", errors="ignore")
     except urllib.error.HTTPError as e:
-        # Never include key or full body (may echo) in message
+        # Never include key or full body. Surface sanitized Google message only.
+        detail = ""
+        try:
+            raw = e.read().decode("utf-8", errors="ignore") if hasattr(e, "read") else ""
+            if raw:
+                parsed_err = json.loads(raw)
+                msg = parsed_err.get("error", {}).get("message", "") if isinstance(parsed_err, dict) else ""
+                if msg:
+                    # Truncate and strip any accidental key echo
+                    msg_clean = str(msg).replace(key, "[key]")[:300].strip()
+                    detail = f": {msg_clean}"
+        except Exception:
+            pass
         if e.code == 400:
-            raise RuntimeError("AI request was rejected. Check your GEMINI_API_KEY in Secrets and try again.") from None
+            raise RuntimeError(f"AI request was rejected. Check your GEMINI_API_KEY in Secrets and try again{detail}") from None
         if e.code == 401 or e.code == 403:
-            raise RuntimeError("AI key was not accepted. Check GEMINI_API_KEY in Streamlit Secrets.") from None
+            raise RuntimeError(f"AI key was not accepted. Check GEMINI_API_KEY in Streamlit Secrets{detail}") from None
         if e.code == 429:
-            raise RuntimeError("AI free quota is busy right now. Try again in a minute.") from None
-        raise RuntimeError(f"AI service returned an error ({e.code}). Offline score is still above.") from None
+            raise RuntimeError(f"AI free quota is busy right now. Try again in a minute{detail}") from None
+        raise RuntimeError(f"AI service returned an error ({e.code}){detail}. Offline score is still above.") from None
     except urllib.error.URLError:
         raise RuntimeError("Could not reach the AI service. Check your connection and try again.") from None
     except TimeoutError:
