@@ -1,5 +1,9 @@
 # RoleFit
 
+**Live app:** [https://rolefit-dynihwccus2wujp6xxtqel.streamlit.app/](https://rolefit-dynihwccus2wujp6xxtqel.streamlit.app/)
+
+AI CV/job matcher — offline scoring plus optional Gemini AI review.
+
 See how your CV fits the role. Free, no sign-up. Offline scoring by default, optional AI if you add a key.
 
 RoleFit is a web app that scores how well your CV matches a job post. Upload or paste both texts and you get a calibrated 0–100 match score, the skills you already have (green), the skills to add (amber), and a short copyable summary.
