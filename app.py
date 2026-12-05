@@ -105,6 +105,8 @@ p, li, .stMarkdown { font-size: 16px !important; line-height: 24px !important; }
 .score-bar-fill-early { background: #A8700C; height: 100%; position: relative; }
 .score-bar-fill-strong::after, .score-bar-fill-good::after, .score-bar-fill-early::after { content: ""; position: absolute; right: -1px; top: -6px; bottom: -6px; width: 2px; background: #1B1713; }
 .tape-scale { display: flex; justify-content: space-between; margin-top: 6px; font: 500 14px/20px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #5A5246; }
+.band-tick { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1B1713; opacity: 0.85; pointer-events: none; }
+.band-caption { margin: 6px 0 0 0; font: 500 13px/18px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #5A5246; }
 .stButton > button { border-radius: 6px; font-weight: 600; min-height: 48px !important; font-size: 16px !important; }
 .stButton > button[data-baseweb="button"] { background: transparent; color: #1B1713; border: 1.5px solid #1B1713 !important; box-shadow: 0 2px 0 #1B1713; }
 .stButton > button[data-baseweb="button"]:hover { background: rgba(27,23,19,.04); }
@@ -469,8 +471,9 @@ def _results():
         f'<div class="score-numeral {band_cls}">{score}%</div>'
         f'<div class="{band_cls}" style="font-weight:600; font-size:20px; margin: 8px 0;">{band}</div>'
         f'<div style="margin: 8px 0 4px 0;">{result["verdict"]}</div>'
-        f'<div class="score-bar-track" role="progressbar" aria-valuenow="{score}" aria-valuemin="0" aria-valuemax="100" aria-label="Overall fit"><div class="{bar_cls}" style="width: {score}%;"></div></div>'
+        f'<div class="score-bar-track" role="progressbar" aria-valuenow="{score}" aria-valuemin="0" aria-valuemax="100" aria-label="Overall fit"><div class="{bar_cls}" style="width: {score}%;"></div><span class="band-tick" style="left: 40%;"></span><span class="band-tick" style="left: 70%;"></span></div>'
         f'<div class="tape-scale"><span>0</span><span>50</span><span>100</span></div>'
+        f'<p class="band-caption">Bands: Early below 40 &middot; Good 40&ndash;69 &middot; Strong 70+ (ticks on the bar)</p>'
         f'<div class="small-note">Skills covered {result["matched_count"]} of {result["job_skill_count"]} — overall fit blends skills covered and how closely your wording matches the post.</div>'
         f"</div>",
         unsafe_allow_html=True,
@@ -561,8 +564,9 @@ def _results():
                 f'<div class="score-numeral {_ai_band_cls}">{_ai_score}%</div>'
                 f'<div class="{_ai_band_cls}" style="font-weight:600; font-size:20px; margin: 8px 0;">{_ai_band}</div>'
                 f'<div style="margin: 8px 0 4px 0;">{_ai.get("summary", "")}</div>'
-                f'<div class="score-bar-track" role="progressbar" aria-valuenow="{_ai_score}" aria-valuemin="0" aria-valuemax="100" aria-label="AI fit"><div class="{_ai_bar_cls}" style="width: {_ai_score}%;"></div></div>'
+                f'<div class="score-bar-track" role="progressbar" aria-valuenow="{_ai_score}" aria-valuemin="0" aria-valuemax="100" aria-label="AI fit"><div class="{_ai_bar_cls}" style="width: {_ai_score}%;"></div><span class="band-tick" style="left: 40%;"></span><span class="band-tick" style="left: 70%;"></span></div>'
                 f'<div class="tape-scale"><span>0</span><span>50</span><span>100</span></div>'
+                f'<p class="band-caption">Bands: Early below 40 &middot; Good 40&ndash;69 &middot; Strong 70+ (ticks on the bar)</p>'
                 f"</div>",
                 unsafe_allow_html=True,
             )
