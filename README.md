@@ -4,7 +4,7 @@ See how your CV fits the role. Free, no sign-up. Offline scoring by default, opt
 
 RoleFit is a web app that scores how well your CV matches a job post. Upload or paste both texts and you get a calibrated 0–100 match score, the skills you already have (green), the skills to add (amber), and a short copyable summary.
 
-Built by Israel Emoefe — junior developer / IT support, Warri, Nigeria.
+Built by Israel Emoefe — Web Developer / IT support, Warri, Nigeria.
 
 ## How scoring works
 
