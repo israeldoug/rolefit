@@ -254,11 +254,13 @@ def compute_match(cv_text: str, job_text: str) -> Dict:
 
     if matched:
         _n = len(matched)
-        _skill_word = "skill" if _n == 1 else "skills"
-        summary = (
-            f"You already cover {_n} {_skill_word} asked for here, including "
-            f"{', '.join(matched[:5])}. "
-        )
+        if _n == 1:
+            summary = f"My CV covers 1 skill listed in the post: {matched[0]}. "
+        else:
+            summary = (
+                f"My CV covers {_n} skills listed in the post, including "
+                f"{', '.join(matched[:5])}. "
+            )
     else:
         summary = "No direct skill overlap found yet. "
 
@@ -266,7 +268,7 @@ def compute_match(cv_text: str, job_text: str) -> Dict:
         if not matched:
             summary += (
                 f"Skills worth adding: {', '.join(missing[:6])}. "
-                f"Adding evidence for those in your CV would lift this score."
+                f"Adding evidence for those would lift this score."
             )
         elif len(missing) == 1:
             summary += (
@@ -279,7 +281,7 @@ def compute_match(cv_text: str, job_text: str) -> Dict:
                 f"Adding evidence for those in your CV would lift this score."
             )
     else:
-        summary += "You cover the listed skills well."
+        summary += "My CV covers all the listed skills."
 
     return {
         "score": int(score),

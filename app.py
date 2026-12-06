@@ -54,11 +54,11 @@ footer { visibility: hidden; }
 [data-testid="stToolbar"] { visibility: hidden; }
 [data-testid="stDecoration"] { visibility: hidden; }
 hr { margin: 16px 0 !important; }
-.block-container { max-width: 680px !important; padding-top: 1.5rem !important; padding-bottom: 3rem !important; }
+.block-container { max-width: 680px !important; padding-top: 1.5rem !important; padding-bottom: 96px !important; }
 h1 { font-size: 32px !important; line-height: 36px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; margin: 0 0 12px 0 !important; text-wrap: balance !important; }
 @media (max-width: 640px) { h1 { font-size: 28px !important; line-height: 34px !important; } }
 .screen-title { font-size: 28px !important; line-height: 34px !important; font-weight: 600 !important; margin: 0 0 12px 0 !important; font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; }
-h2 { font-size: 20px !important; line-height: 26px !important; font-weight: 600 !important; margin: 32px 0 12px 0 !important; }
+h2 { font-size: 20px !important; line-height: 26px !important; font-weight: 600 !important; margin: 48px 0 12px 0 !important; }
 h3 { font-size: 20px !important; line-height: 26px !important; font-weight: 600 !important; margin: 32px 0 12px 0 !important; font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; }
 h4 { font-size: 16px !important; line-height: 24px !important; font-weight: 600 !important; margin: 20px 0 8px 0 !important; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
 p, li, .stMarkdown { font-size: 16px !important; line-height: 24px !important; }
@@ -91,8 +91,8 @@ p, li, .stMarkdown { font-size: 16px !important; line-height: 24px !important; }
     margin: 0 8px 8px 0;
     border: 1px solid #D8CDB8;
 }
-.chip-matched { background: #E3F1E7; color: #17523A; border-color: #B9DCC4; }
-.chip-missing { background: #FBEBCB; color: #7A4B05; border-color: #EBCB8B; }
+.chip-matched { background: #8B1E3F; color: #FFFDF8; border-color: #8B1E3F; }
+.chip-missing { background: transparent; color: #8B1E3F; border-style: dashed; border-width: 1.5px; border-color: #8B1E3F; }
 .score-numeral { font-family: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif !important; font-size: 64px; font-weight: 700; line-height: 1; font-variant-numeric: lining-nums; }
 @media (min-width: 640px) { .score-numeral { font-size: 72px; } }
 .band-strong { color: #1F6B45; }
@@ -173,12 +173,21 @@ p, li, .stMarkdown { font-size: 16px !important; line-height: 24px !important; }
 .how-row .rolefit-card { display: flex; gap: 12px; align-items: flex-start; }
 .how-num { flex: none; min-width: 32px; }
 @media (min-width: 640px) { .how-row .rolefit-card { flex-direction: column; gap: 8px; align-items: stretch; } }
-/* Segmented tabs to match widget seg control */
-[data-testid="stTabs"] [role="tablist"] { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0 !important; border: 1.5px solid #1B1713 !important; border-radius: 6px !important; overflow: hidden !important; margin: 0 0 12px 0 !important; background: transparent !important; }
-[data-testid="stTabs"] [role="tab"] { border: none !important; border-radius: 0 !important; margin: 0 !important; width: 100% !important; background: transparent !important; }
-[data-testid="stTabs"] [role="tab"]:first-child { border-right: 1.5px solid #1B1713 !important; }
-[data-testid="stTabs"] [role="tab"][aria-selected="true"] { background: #1B1713 !important; }
+/* Underline tabs: ink text, 3px burgundy underline (Claude) */
+[data-testid="stTabs"] [role="tablist"] { display: flex !important; gap: 24px !important; border: none !important; border-bottom: 1px solid #D9CCB0 !important; margin: 0 0 12px 0 !important; background: transparent !important; }
+[data-testid="stTabs"] [role="tab"] { background: transparent !important; color: #1B1713 !important; border: none !important; border-radius: 0 !important; padding: 0 4px 10px !important; margin: 0 !important; min-height: 44px !important; font-weight: 500; }
+[data-testid="stTabs"] [role="tab"][aria-selected="true"] { color: #1B1713 !important; background: transparent !important; box-shadow: inset 0 -3px 0 #8B1E3F !important; font-weight: 600 !important; }
 .amber-note { background: #FBEBCB; border: 1px solid #EBCB8B; color: #7A4B05; border-radius: 6px; padding: 12px 14px; font-size: 16px; line-height: 24px; margin: 12px 0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+.mobile-only{display:none}@media(max-width:640px){.mobile-only{display:inline}}
+.steps{list-style:none;margin:12px 0;padding:0;border-top:1px solid #D9CCB0}
+.steps li{display:grid;grid-template-columns:2rem 1fr;gap:8px;padding:14px 0;border-bottom:1px solid #D9CCB0}
+.steps li:before{content:attr(data-n);font-family:Fraunces,"Iowan Old Style","Palatino Linotype",Georgia,serif;color:#8B1E3F;font-weight:700;font-size:22px;line-height:1.3}
+.steps .t{font-weight:600}
+.sub{display:grid;grid-template-columns:11rem 1fr 5rem;gap:12px;align-items:center;margin-top:12px;font-size:14px;line-height:20px;color:#1B1713}
+.sub .btrack{height:6px;background:#EADFC6;border-radius:2px}
+.sub .btrack b{display:block;height:100%;background:#1B1713;border-radius:2px}
+.sub span:last-child{text-align:right;color:#5A5246}
+[class*="st-key-show_all_toggle"] button{padding-left:0 !important;margin-left:0 !important}
 </style>
 """
 
@@ -240,6 +249,11 @@ def _fill_sample():
     st.session_state.ai_error = None
     st.session_state.last_sample_index = idx
     st.session_state.sample_title = f"Sample {idx + 1}/10 \u2014 {pair['title']}" 
+
+
+def _clear_sample():
+    # Claude: sample notice gets a Clear link. Clear fields, stay on Input.
+    _clear_inputs(clear_cv=True, clear_job=True)
 
 
 def _go(screen: str):
@@ -309,16 +323,15 @@ def _home():
             _fill_sample()
             _go("input")
 
-    st.markdown('<p class="helper">Try sample data fills a random sample CV and job so you can see them, then press Analyze match.</p>', unsafe_allow_html=True)
+    st.markdown('<p class="helper">Loads a sample CV and job post so you can see how it works.</p>', unsafe_allow_html=True)
     st.markdown(f'<p class="privacy">{_LOCK_SVG}<span>Files are processed in memory during your session and never stored.</span></p>', unsafe_allow_html=True)
-    st.markdown('<div class="tape-divider" aria-hidden="true"></div>', unsafe_allow_html=True)
     st.markdown("### How it works")
     st.markdown(
-        '<div class="how-row">'
-        '<div class="rolefit-card"><span class="how-num">1</span><div class="how-body"><b class="how-title">Add your CV</b><span class="small-note">Upload a PDF or paste your CV text.</span></div></div>'
-        '<div class="rolefit-card"><span class="how-num">2</span><div class="how-body"><b class="how-title">Add the job post</b><span class="small-note">Paste the job post or upload its PDF.</span></div></div>'
-        '<div class="rolefit-card"><span class="how-num">3</span><div class="how-body"><b class="how-title">See where you stand</b><span class="small-note">Your score, what you already have, and what to add.</span></div></div>'
-        '</div>',
+        '<ol class="steps">'
+        '<li data-n="1"><span><span class="t">Add your CV.</span> Upload a PDF or paste your CV text.</span></li>'
+        '<li data-n="2"><span><span class="t">Add the job post.</span> Paste the job post or upload its PDF.</span></li>'
+        '<li data-n="3"><span><span class="t">See where you stand.</span> Your score, what you already have, and what to add.</span></li>'
+        '</ol>',
         unsafe_allow_html=True,
     )
 
@@ -326,18 +339,20 @@ def _home():
 def _input():
     st.markdown('<div class="tape-strip" aria-hidden="true"></div>', unsafe_allow_html=True)
     st.markdown('<p class="wordmark">Role<b>Fit</b></p>', unsafe_allow_html=True)
+    st.markdown('<style>.block-container{max-width:1040px !important}</style>', unsafe_allow_html=True)
     st.markdown('<h1 class="screen-title">Add your CV and the job post</h1>', unsafe_allow_html=True)
-    st.markdown(f'<p class="privacy">{_LOCK_SVG}<span>Files are processed in memory during your session and never stored.</span></p>', unsafe_allow_html=True)
-    st.markdown('<p class="helper">Paste text or upload a PDF. Pasting is easiest on a phone.</p>', unsafe_allow_html=True)
+    st.markdown('<p class="helper">Paste text or upload a PDF.<span class="mobile-only"> Pasting is easiest on a phone.</span></p>', unsafe_allow_html=True)
 
     cv_text = ""
     job_text = ""
 
-    with st.container():
+    cv_col, job_col = st.columns(2, gap="large")
+
+    with cv_col:
         st.markdown("### Your CV")
         cv_tabs = st.tabs(["Paste text", "Upload PDF"])
         with cv_tabs[0]:
-            cv_paste = st.text_area("Paste your CV", height=200, key="cv_paste", placeholder="Paste your CV text here...", label_visibility="collapsed")
+            cv_paste = st.text_area("Paste your CV", height=320, key="cv_paste", placeholder="Paste your CV text here...", label_visibility="collapsed")
             if cv_paste and cv_paste.strip():
                 cv_text = cv_paste
             _cv_words = count_words(cv_paste or "")
@@ -347,7 +362,7 @@ def _input():
                 else:
                     st.markdown(f'<p class="count">{_cv_words} words</p>', unsafe_allow_html=True)
         with cv_tabs[1]:
-            st.markdown('<p class="small-note">PDF up to 5MB.</p>', unsafe_allow_html=True)
+            st.markdown('<p class="small-note">PDF up to 5MB. PDFs are read in memory and never stored.</p>', unsafe_allow_html=True)
             cv_file = st.file_uploader("CV PDF", type=["pdf"], key="cv_file", label_visibility="collapsed")
             if cv_file is not None:
                 t, err = _read_upload_text(cv_file, "CV")
@@ -360,11 +375,11 @@ def _input():
                     cv_text = t
                     st.success(f"CV read: about {len(t.split())} words.")
 
-    with st.container():
+    with job_col:
         st.markdown("### Job post")
         job_tabs = st.tabs(["Paste text", "Upload PDF"])
         with job_tabs[0]:
-            job_paste = st.text_area("Paste the job post", height=200, key="job_paste", placeholder="Paste the job description here...", label_visibility="collapsed")
+            job_paste = st.text_area("Paste the job post", height=320, key="job_paste", placeholder="Paste the job description here...", label_visibility="collapsed")
             if job_paste and job_paste.strip():
                 job_text = job_paste
             _job_words = count_words(job_paste or "")
@@ -374,7 +389,7 @@ def _input():
                 else:
                     st.markdown(f'<p class="count">{_job_words} words</p>', unsafe_allow_html=True)
         with job_tabs[1]:
-            st.markdown('<p class="small-note">PDF up to 5MB.</p>', unsafe_allow_html=True)
+            st.markdown('<p class="small-note">PDF up to 5MB. PDFs are read in memory and never stored.</p>', unsafe_allow_html=True)
             job_file = st.file_uploader("Job PDF", type=["pdf"], key="job_file", label_visibility="collapsed")
             if job_file is not None:
                 t, err = _read_upload_text(job_file, "Job")
@@ -395,18 +410,22 @@ def _input():
         if (_saved_cv and cv_text and cv_text != _saved_cv) or (_saved_job and job_text and job_text != _saved_job):
             st.session_state.sample_title = None
     if st.session_state.get("sample_title"):
-        st.markdown(f'<div class="note-ok">{st.session_state.sample_title} added \u2014 review it, then press Analyze match.</div>', unsafe_allow_html=True)
+        _n_col, _c_col = st.columns([5, 1], vertical_alignment="center")
+        with _n_col:
+            st.markdown(f'<div class="note-ok">{st.session_state.sample_title} loaded. Replace it with your own, or press Match my CV.</div>', unsafe_allow_html=True)
+        with _c_col:
+            st.button("Clear", key="clear_sample", type="tertiary", on_click=_clear_sample)
 
     analyze_disabled = not (cv_text and job_text)
     if analyze_disabled:
         if cv_text and not job_text:
-            _helper = "Add the job post to enable Analyze match."
+            _helper = "Add the job post to enable Match my CV."
         elif job_text and not cv_text:
-            _helper = "Add your CV to enable Analyze match."
+            _helper = "Add your CV to enable Match my CV."
         else:
-            _helper = "Add both your CV and the job post to enable Analyze match."
+            _helper = "Add both your CV and the job post to enable Match my CV."
         st.markdown(f'<p class="small-note">{_helper}</p>', unsafe_allow_html=True)
-    if st.button("Analyze match", key="analyze", type="primary", use_container_width=True, disabled=analyze_disabled):
+    if st.button("Match my CV", key="analyze", type="primary", use_container_width=True, disabled=analyze_disabled):
         errors = []
         if not cv_text:
             errors.append("Add your CV first (upload a PDF or paste text).")
@@ -474,7 +493,9 @@ def _results():
         f'<div class="score-bar-track" role="progressbar" aria-valuenow="{score}" aria-valuemin="0" aria-valuemax="100" aria-label="Overall fit"><div class="{bar_cls}" style="width: {score}%;"></div><span class="band-tick" style="left: 40%;"></span><span class="band-tick" style="left: 70%;"></span></div>'
         f'<div class="tape-scale"><span>0</span><span>50</span><span>100</span></div>'
         f'<p class="band-caption">Bands: Early below 40 &middot; Good 40&ndash;69 &middot; Strong 70+ (ticks on the bar)</p>'
-        f'<div class="small-note">Skills covered {result["matched_count"]} of {result["job_skill_count"]} — overall fit blends skills covered and how closely your wording matches the post.</div>'
+        f'<div class="sub"><span>Skills covered</span><div class="btrack"><b style="width:{int(round(100 * result["matched_count"] / max(result["job_skill_count"], 1)))}%"></b></div><span>{result["matched_count"]} of {result["job_skill_count"]}</span></div>'
+        f'<div class="sub"><span>Wording match</span><div class="btrack"><b style="width:{int(round(min(100, result["raw_cosine"] * 200)))}%"></b></div><span>{result["raw_cosine"]:.2f} raw</span></div>'
+        f'<p class="small-note">Overall = 40% skills covered + 60% wording match (calibrated). It compares keywords; it is not how a recruiter will read your CV.</p>'
         f"</div>",
         unsafe_allow_html=True,
     )
@@ -506,7 +527,7 @@ def _results():
     # Batch C fix: keep card + text in the page (Inter, no iframe inset/clip),
     # only the Copy button lives in the iframe (scripts survive there).
     st.markdown(
-        f'<div class="rolefit-card" style="margin-bottom:12px;"><p style="font-weight:600; margin:0 0 8px 0;">Quick summary (copy this)</p><p class="summary-text">{_summary_esc}</p></div>',
+        f'<div class="rolefit-card" style="margin-bottom:12px;"><p style="font-weight:600; margin:0 0 8px 0;">Summary for your application</p><p class="summary-text">{_summary_esc}</p></div>',
         unsafe_allow_html=True,
     )
     _btn_styles = (
@@ -601,7 +622,7 @@ def _results():
         )
         st.markdown('<p class="small-note">Offline scoring uses word matching plus a built-in skills list. Optional AI (Gemini) is off by default and only runs if the owner adds a key in Secrets.</p>', unsafe_allow_html=True)
 
-    if st.button("Try another job", key="res_try_job", type="primary", use_container_width=True):
+    if st.button("Match another job", key="res_try_job", type="primary", use_container_width=True):
         # Widget tryAnotherJob: clear job only, keep CV, go to Input.
         _clear_inputs(clear_cv=False, clear_job=True)
         st.session_state.screen = "input"
